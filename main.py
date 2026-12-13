@@ -13,12 +13,11 @@ from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 
-API_URL = "https://pollinations.ai"
-
+API_URL = "https://pollinations.ai" + "/openai"
 
 class ChatApp(App):
     def build(self):
-        self.title = 'Мой ИИ-Бот'
+        self.title = 'Tank AI'
         layout = BoxLayout(orientation='vertical', padding=15, spacing=10)
 
         self.scroll = ScrollView(size_hint=(1, 0.85))
@@ -29,7 +28,6 @@ class ChatApp(App):
             valign='top',
             font_size='16sp'
         )
-        # Автоматический перенос строк по ширине экрана
         self.scroll.bind(width=self._update_text_width)
         self.chat_history.bind(texture_size=self.chat_history.setter('size'))
         
@@ -42,7 +40,6 @@ class ChatApp(App):
             multiline=False,
             font_size='16sp'
         )
-        # Отправка по нажатию Enter на клавиатуре
         self.user_input.bind(on_text_validate=self.send_message)
         
         send_btn = Button(text='Отправить', size_hint=(0.3, 1), font_size='16sp')
@@ -95,14 +92,12 @@ class ChatApp(App):
 
     def update_chat(self, text):
         def update(dt):
-            # Убираем надпись "ИИ думает..." перед выводом ответа
             if self.chat_history.text.endswith("ИИ думает...\n"):
                 self.chat_history.text = self.chat_history.text[:-len("ИИ думает...\n")]
             self.chat_history.text += text
             self.scroll.scroll_y = 0
 
         Clock.schedule_once(update, 0)
-
 
 if __name__ == '__main__':
     ChatApp().run()
