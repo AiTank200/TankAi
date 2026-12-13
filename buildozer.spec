@@ -10,4 +10,4 @@ android.api = 30
 android.minapi = 21
 android.ndk = 25b
 android.build_tools_version = 30.0.3
-android.skip_update = False
+android.skip_update = True
