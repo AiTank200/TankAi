@@ -1,51 +1,25 @@
-name: Build Signed APK for RuStore
+name: Build APK
 on: [push, workflow_dispatch]
-
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-
-      - name: Install system dependencies
+          python-version: '3.11'
+      - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev lbzip2 patch
-          pip install --upgrade pip buildozer==1.5.0 cython==0.29.36
-
-      - name: Setup Android SDK, NDK & Build Tools
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          pip install buildozer cython
+      - name: Build APK
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
-          mkdir -p ~/.buildozer/android/platform
-          rm -rf ~/.buildozer/android/platform/android-sdk
-          ln -s $ANDROID_HOME ~/.buildozer/android/platform/android-sdk
-
-      - name: Build Release APK
-        run: |
-          yes | buildozer -v android release
-
-      - name: Generate Keystore & Sign APK for RuStore
-        run: |
-          keytool -genkey -v -keystore tankai.keystore -alias tankai -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=TankAI, OU=Dev, O=Tank, L=Moscow, S=Moscow, C=RU"
-          
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
-          UNSIGNED_APK=$(ls bin/*-release-unsigned.apk | head -n 1)
-          
-          $BUILD_TOOLS/zipalign -v -p 4 "$UNSIGNED_APK" bin/tankai-aligned.apk
-          $BUILD_TOOLS/apksigner sign --ks tankai.keystore --ks-key-alias tankai --ks-pass pass:123456 --key-pass pass:123456 --out bin/tankai-release-signed.apk bin/tankai-aligned.apk
-          
-          cp tankai.keystore bin/tankai.keystore
-
-      - name: Upload Signed APK and Keystore
+          rm -rf ~/.buildozer
+          buildozer -v android debug
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: tank-ai-rustore-release
-          path: |
-            bin/tankai-release-signed.apk
-            bin/tankai.keystore
+          name: tank-ai-apk
+          path: bin/*.apk
